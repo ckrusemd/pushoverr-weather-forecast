@@ -1,18 +1,6 @@
 {
   "schema_version": 1,
   "deliveries": {
-    "2026-11-09": {
-      "morning": {
-        "accepted_at": "2026-11-09T04:01:56Z",
-        "request_id": "efc443e0-4eff-4288-b1a0-fd5ea1063453",
-        "run_id": "42559415089"
-      },
-      "afternoon": {
-        "accepted_at": "2026-11-09T14:02:04Z",
-        "request_id": "1a5f1c4b-c043-4cc8-b04b-c7d4897a5d56",
-        "run_id": "42630534302"
-      }
-    },
     "2026-11-10": {
       "morning": {
         "accepted_at": "2026-11-10T04:02:27Z",
@@ -371,6 +359,13 @@
         "accepted_at": "2026-12-09T14:02:10Z",
         "request_id": "8443d744-8735-4214-a46d-68eb52b81063",
         "run_id": "48318742232"
+      }
+    },
+    "2026-12-10": {
+      "morning": {
+        "accepted_at": "2026-12-10T04:11:43Z",
+        "request_id": "5ae244ae-a416-4fe5-8206-2edf90a1b7b8",
+        "run_id": "48469938231"
       }
     }
   }
