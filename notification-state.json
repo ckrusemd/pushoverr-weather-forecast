@@ -366,6 +366,11 @@
         "accepted_at": "2026-12-14T04:02:42Z",
         "request_id": "ea1adc57-57e1-4939-8b3e-6c8a5f0fcdbd",
         "run_id": "49209256825"
+      },
+      "afternoon": {
+        "accepted_at": "2026-12-14T14:02:14Z",
+        "request_id": "f52b1e34-7faa-4728-a04d-b074924c8faa",
+        "run_id": "49303579653"
       }
     }
   }
