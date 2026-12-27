@@ -43,6 +43,24 @@ quarto render
 
 The GitHub Actions workflows need `OPENWEATHERMAP_APIKEY`, `PUSHOVER_USERKEY`, and `PUSHOVER_APPKEY` stored as repository secrets. They never write secrets to files or the published site. Notification delivery is independent from Pages, reconciles every 15 minutes, retries transient failures, and records confirmed Pushover request IDs on the state branch. Delayed GitHub cron runs catch up every missing slot in the same run.
 
+## Workflow startup performance
+
+Publication, fixture validation and notification jobs share a checked R package
+library through `.github/actions/setup-weather-packages`. A matching cache skips
+pak installation, repository metadata downloads and dependency resolution. R
+4.6.1 and the existing explicit package set are retained. The key includes the
+runner OS/image, architecture and dependency/checker definitions, and renews
+weekly. Every restore must load all required namespaces; a miss or failed check
+falls back to the normal dependency installer. The complete tests still run,
+and live weather is fetched anew for every admitted render. State and delivery
+gates are unchanged. Standard public-repository Ubuntu runners remain in use.
+
+The 27 December 2026 morning publication baseline spent 25 seconds setting up R,
+33 seconds in dependency setup, 16 seconds testing and 10 seconds rendering
+([run 52053976853](https://github.com/ckrusemd/pushoverr-weather-forecast/actions/runs/52053976853)).
+Compare the dependency step on a second run with the same cache key; first-run
+cache population is deliberately not counted as a warm-cache speedup.
+
 ## License
 
 MIT

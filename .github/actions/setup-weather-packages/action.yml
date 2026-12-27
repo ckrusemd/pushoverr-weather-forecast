@@ -1,0 +1,57 @@
+name: Reuse checked weather R packages
+description: Restore a runner-compatible R library before resolving dependencies again
+runs:
+  using: composite
+  steps:
+    - name: Identify the R library cache
+      id: library
+      shell: bash
+      env:
+        DEPENDENCY_HASH: ${{ hashFiles('.github/actions/setup-weather-packages/action.yml', 'scripts/check-ci-library.R') }}
+      run: |
+        set -euo pipefail
+        library="$RUNNER_TEMP/weather-r-library"
+        mkdir -p "$library"
+        echo "R_LIBS_USER=$library" >> "$GITHUB_ENV"
+        # Compiled packages must match R, architecture and the runner's system libraries.
+        # Weekly renewal bounds dependency staleness without daily pak resolution.
+        echo "key=weather-library-${RUNNER_OS}-${RUNNER_ARCH}-${ImageOS}-${ImageVersion}-r4.6.1-${DEPENDENCY_HASH}-$(date -u +%G-W%V)" >> "$GITHUB_OUTPUT"
+    - name: Restore the complete R library
+      id: cache
+      uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
+      with:
+        path: ${{ env.R_LIBS_USER }}
+        key: ${{ steps.library.outputs.key }}
+    - name: Check restored packages before using them
+      id: restored
+      if: steps.cache.outputs.cache-hit == 'true'
+      continue-on-error: true
+      shell: bash
+      run: Rscript --vanilla scripts/check-ci-library.R
+    - name: Recreate an unusable cached library
+      if: steps.restored.outcome == 'failure'
+      shell: bash
+      run: |
+        # This directory belongs only to this job's disposable package cache.
+        rm -rf -- "$RUNNER_TEMP/weather-r-library"
+        mkdir -p "$RUNNER_TEMP/weather-r-library"
+    - name: Resolve packages only on a miss or unusable library
+      if: steps.restored.outcome != 'success'
+      uses: r-lib/actions/setup-r-dependencies@465b7d8e732ca3921382b1674c59bada9cbf3399 # v2
+      with:
+        cache: false
+        # Share the dashboard library with notification jobs and fixture validation.
+        # Archived Rmd dependencies are deliberately excluded.
+        packages: |
+          any::httr
+          any::jsonlite
+          any::suncalc
+          any::ggplot2
+          any::knitr
+          any::rmarkdown
+        dependencies: 'NA'
+        install-quarto: false
+        install-pandoc: false
+    - name: Verify the ready library
+      shell: bash
+      run: Rscript --vanilla scripts/check-ci-library.R
