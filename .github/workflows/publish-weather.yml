@@ -57,20 +57,7 @@ jobs:
       - uses: quarto-dev/quarto-actions/setup@8a96df13519ee81fd526f2dfca5962811136661b # v2
         with:
           version: '1.10.19'
-      - uses: r-lib/actions/setup-r-dependencies@465b7d8e732ca3921382b1674c59bada9cbf3399 # v2
-        with:
-          cache-version: weather-dashboard-2
-          # Explicit packages avoid discovering dependencies in archived Rmd files.
-          packages: |
-            any::httr
-            any::jsonlite
-            any::suncalc
-            any::ggplot2
-            any::knitr
-            any::rmarkdown
-          dependencies: 'NA'
-          install-quarto: false
-          install-pandoc: false
+      - uses: ./.github/actions/setup-weather-packages
       - name: Run offline tests
         env:
           WEATHER_FIXTURE_PATH: ${{ github.workspace }}/tests/fixtures/weather.json
